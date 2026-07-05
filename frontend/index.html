@@ -248,7 +248,7 @@
                         <!-- Upload Area (shown when no APK loaded) -->
                         <div class="upload-area" id="apk-upload-area">
                             <input type="file" id="apk-file-input" accept=".apk" style="display: none;">
-                            <div class="upload-placeholder" onclick="document.getElementById('apk-file-input').click()">
+                            <div class="upload-placeholder" id="upload-placeholder" onclick="document.getElementById('apk-file-input').click()">
                                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                     <polyline points="17 8 12 3 7 8"></polyline>
@@ -256,6 +256,28 @@
                                 </svg>
                                 <p>Click to upload APK file</p>
                                 <small>Upload once, test multiple times</small>
+                            </div>
+
+                            <!-- Upload Progress (hidden by default) -->
+                            <div class="upload-progress-container" id="upload-progress-container" style="display: none;">
+                                <div class="upload-progress-header">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <div>
+                                        <div class="upload-filename" id="upload-filename"></div>
+                                        <div class="upload-status" id="upload-status">Uploading...</div>
+                                    </div>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" id="upload-progress-bar"></div>
+                                </div>
+                                <div class="upload-progress-info">
+                                    <span id="upload-progress-percent">0%</span>
+                                    <span id="upload-progress-speed"></span>
+                                </div>
                             </div>
                         </div>
                     </div>

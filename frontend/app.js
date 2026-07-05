@@ -1,4 +1,8 @@
-const API_BASE = 'http://localhost:5000/api';
+// Auto-detect API base URL (works for both localhost and deployed server)
+const API_BASE = window.location.origin + '/api';
+
+// Auto-detect noVNC URL (Android live viewer)
+const NOVNC_URL = window.location.protocol + '//' + window.location.hostname + ':6080';
 
 // State
 let currentFilter = 'all';
@@ -6,6 +10,8 @@ let flows = [];
 let runs = [];
 let runsOverTimeChart = null;
 let usageChart = null;
+let autoRefreshInterval = null;
+let currentPage = 'flows';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -15,8 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initFilters();
     initForms();
 
-    // Auto-refresh every 5 seconds
-    setInterval(loadData, 5000);
+    // Auto-refresh only when needed (not on Mobile Testing page)
+    startAutoRefresh();
 });
 
 // Navigation
@@ -33,7 +39,15 @@ function initNavigation() {
 
             // Show corresponding page
             const page = item.dataset.page;
+            currentPage = page;
             showPage(page);
+
+            // Manage auto-refresh based on page
+            if (page === 'mobile-testing') {
+                stopAutoRefresh(); // Stop polling on mobile testing page
+            } else {
+                startAutoRefresh(); // Resume polling on other pages
+            }
         });
     });
 }
@@ -45,6 +59,27 @@ function showPage(pageName) {
     const targetPage = document.getElementById(`${pageName}-page`);
     if (targetPage) {
         targetPage.style.display = 'block';
+    }
+}
+
+// Auto-refresh management (stop continuous polling on mobile testing page)
+function startAutoRefresh() {
+    stopAutoRefresh(); // Clear any existing interval
+    if (currentPage !== 'mobile-testing') {
+        // Only refresh on Dashboard, Flows, and Runs pages
+        // Increased to 10 seconds to reduce server load
+        autoRefreshInterval = setInterval(() => {
+            if (currentPage !== 'mobile-testing') {
+                loadData();
+            }
+        }, 10000);
+    }
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
     }
 }
 
@@ -553,64 +588,144 @@ document.addEventListener('DOMContentLoaded', () => {
     loadSavedApkInfo();
 });
 
-// Handle APK file upload
-document.getElementById('apk-file-input').addEventListener('change', async (e) => {
+// Handle APK file upload with progress tracking
+document.getElementById('apk-file-input').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Show uploading status
-    document.getElementById('device-status-dot').classList.add('active');
-    document.getElementById('device-status-text').textContent = 'Installing app...';
+    // Validate file
+    if (!file.name.endsWith('.apk')) {
+        showNotification('Please select a valid APK file', 'error');
+        e.target.value = '';
+        return;
+    }
 
+    // Show upload progress UI
+    document.getElementById('upload-placeholder').style.display = 'none';
+    document.getElementById('upload-progress-container').style.display = 'block';
+    document.getElementById('upload-filename').textContent = file.name;
+    document.getElementById('upload-status').textContent = 'Uploading...';
+
+    // Update device status
+    document.getElementById('device-status-dot').classList.add('active');
+    document.getElementById('device-status-text').textContent = 'Uploading APK...';
+
+    // Create FormData
     const formData = new FormData();
     formData.append('file', file);
 
-    try {
-        const response = await fetch(`${API_BASE}/upload-apk`, {
-            method: 'POST',
-            body: formData
-        });
+    // Use XMLHttpRequest for progress tracking
+    const xhr = new XMLHttpRequest();
+    let startTime = Date.now();
 
-        const result = await response.json();
+    // Track upload progress
+    xhr.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable) {
+            const percentComplete = Math.round((event.loaded / event.total) * 100);
+            const elapsedTime = (Date.now() - startTime) / 1000; // seconds
+            const uploadSpeed = event.loaded / elapsedTime; // bytes per second
 
-        if (result.success) {
-            uploadedApkPath = result.path;
+            // Update progress bar
+            document.getElementById('upload-progress-bar').style.width = percentComplete + '%';
+            document.getElementById('upload-progress-percent').textContent = percentComplete + '%';
 
-            // Save APK info to localStorage
-            currentApkInfo = {
-                filename: result.filename,
-                path: result.path,
-                size: result.size,
-                uploadDate: new Date().toISOString()
-            };
-            saveApkInfo(currentApkInfo);
+            // Calculate and show upload speed
+            const speedMB = (uploadSpeed / (1024 * 1024)).toFixed(2);
+            document.getElementById('upload-progress-speed').textContent = `${speedMB} MB/s`;
 
-            // Show current APK display
-            showCurrentApk(currentApkInfo);
-
-            // Check if app was launched
-            if (result.app_launched) {
-                showNotification('APK uploaded and app launched! See the first screen on the right →', 'success');
-                document.getElementById('device-status-text').textContent = 'App ready - showing first screen';
-
-                // Show live view automatically
-                showLiveDeviceScreen();
-            } else {
-                showNotification(result.message || 'APK uploaded successfully!', 'success');
-                document.getElementById('device-status-text').textContent = 'Ready to test';
+            // Update status text
+            if (percentComplete < 100) {
+                const remainingBytes = event.total - event.loaded;
+                const remainingTime = Math.ceil(remainingBytes / uploadSpeed);
+                document.getElementById('upload-status').textContent =
+                    `Uploading... ${remainingTime}s remaining`;
             }
-
-            document.getElementById('device-status-dot').classList.remove('active');
-
-            // Reset file input
-            e.target.value = '';
         }
-    } catch (error) {
-        showNotification('Error uploading APK: ' + error.message, 'error');
-        document.getElementById('device-status-dot').classList.remove('active');
-        document.getElementById('device-status-text').textContent = 'Error';
-    }
+    });
+
+    // Handle upload complete
+    xhr.addEventListener('load', () => {
+        if (xhr.status === 200) {
+            try {
+                const result = JSON.parse(xhr.responseText);
+
+                if (result.success) {
+                    // Update progress UI
+                    document.getElementById('upload-status').textContent = 'Installing app...';
+                    document.getElementById('device-status-text').textContent = 'Installing app...';
+
+                    uploadedApkPath = result.path;
+
+                    // Save APK info to localStorage
+                    currentApkInfo = {
+                        filename: result.filename,
+                        path: result.path,
+                        size: result.size,
+                        uploadDate: new Date().toISOString()
+                    };
+                    saveApkInfo(currentApkInfo);
+
+                    // Hide progress, show current APK
+                    setTimeout(() => {
+                        document.getElementById('upload-progress-container').style.display = 'none';
+                        document.getElementById('upload-placeholder').style.display = 'block';
+                        showCurrentApk(currentApkInfo);
+
+                        // Check if app was launched
+                        if (result.app_launched) {
+                            showNotification('APK uploaded and app launched! See the first screen on the right →', 'success');
+                            document.getElementById('device-status-text').textContent = 'App ready - showing first screen';
+                            showLiveDeviceScreen();
+                        } else {
+                            showNotification(result.message || 'APK uploaded successfully!', 'success');
+                            document.getElementById('device-status-text').textContent = 'Ready to test';
+                        }
+
+                        document.getElementById('device-status-dot').classList.remove('active');
+                    }, 500);
+                } else {
+                    handleUploadError(result.error || 'Upload failed');
+                }
+            } catch (error) {
+                handleUploadError('Failed to parse server response');
+            }
+        } else {
+            handleUploadError(`Server error: ${xhr.status} ${xhr.statusText}`);
+        }
+
+        // Reset file input
+        e.target.value = '';
+    });
+
+    // Handle errors
+    xhr.addEventListener('error', () => {
+        handleUploadError('Network error during upload');
+        e.target.value = '';
+    });
+
+    // Handle timeout
+    xhr.addEventListener('timeout', () => {
+        handleUploadError('Upload timeout - file too large or connection slow');
+        e.target.value = '';
+    });
+
+    // Configure and send request
+    xhr.timeout = 600000; // 10 minutes timeout for large files
+    xhr.open('POST', `${API_BASE}/upload-apk`);
+    xhr.send(formData);
 });
+
+// Helper function to handle upload errors
+function handleUploadError(message) {
+    showNotification('Error uploading APK: ' + message, 'error');
+    document.getElementById('device-status-dot').classList.remove('active');
+    document.getElementById('device-status-text').textContent = 'Upload failed';
+
+    // Reset UI
+    document.getElementById('upload-progress-container').style.display = 'none';
+    document.getElementById('upload-placeholder').style.display = 'block';
+    document.getElementById('upload-progress-bar').style.width = '0%';
+}
 
 // APK Management Functions
 function saveApkInfo(info) {
@@ -752,7 +867,7 @@ function openExecutionView(instructions) {
     // Load live device screen with proper URL
     // Add autoconnect and resize parameters for better display
     const deviceIframe = document.getElementById('execution-device-iframe');
-    deviceIframe.src = 'http://localhost:6080/?autoconnect=1&resize=scale&quality=9';
+    deviceIframe.src = `${NOVNC_URL}/?autoconnect=1&resize=scale&quality=9`;
 
     // Check if device is reachable
     checkDeviceConnection();
@@ -780,7 +895,7 @@ function openExecutionView(instructions) {
 
 function checkDeviceConnection() {
     // Check if noVNC is accessible
-    fetch('http://localhost:6080')
+    fetch(`${NOVNC_URL}`)
         .then(response => {
             if (!response.ok) {
                 showDeviceConnectionError();
@@ -835,7 +950,7 @@ function retryDeviceConnection() {
     // Show iframe again
     const iframe = document.getElementById('execution-device-iframe');
     iframe.style.display = 'block';
-    iframe.src = 'http://localhost:6080/?autoconnect=1&resize=scale&quality=9';
+    iframe.src = `${NOVNC_URL}/?autoconnect=1&resize=scale&quality=9`;
 
     // Check connection again
     setTimeout(checkDeviceConnection, 2000);
@@ -931,7 +1046,7 @@ function showLiveDeviceScreen() {
 
     // Create iframe for live view
     const iframe = document.createElement('iframe');
-    iframe.src = 'http://localhost:6080';
+    iframe.src = `${NOVNC_URL}`;
     iframe.style.width = '100%';
     iframe.style.height = '100%';
     iframe.style.border = 'none';
@@ -951,7 +1066,7 @@ function takeScreenshot() {
 }
 
 function openFullScreen() {
-    window.open('http://localhost:6080', 'AndroidScreen', 'width=400,height=800');
+    window.open(`${NOVNC_URL}`, 'AndroidScreen', 'width=400,height=800');
 }
 
 function displayTestResults(steps) {

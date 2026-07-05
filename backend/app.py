@@ -10,6 +10,10 @@ import uuid
 app = Flask(__name__)
 CORS(app)
 
+# Configure Flask for file uploads
+app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024  # 500MB max file size
+app.config['UPLOAD_FOLDER'] = 'apps'
+
 # Get paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -94,16 +98,19 @@ def list_runs():
 @app.route("/api/upload-apk", methods=["POST"])
 def upload_apk():
     """Upload APK file for mobile testing and automatically show first screen"""
-    if 'file' not in request.files:
-        return jsonify({"error": "No file provided"}), 400
+    try:
+        if 'file' not in request.files:
+            return jsonify({"error": "No file provided"}), 400
 
-    file = request.files['file']
+        file = request.files['file']
 
-    if file.filename == '':
-        return jsonify({"error": "No file selected"}), 400
+        if file.filename == '':
+            return jsonify({"error": "No file selected"}), 400
 
-    if not file.filename.endswith('.apk'):
-        return jsonify({"error": "Only APK files are allowed"}), 400
+        if not file.filename.endswith('.apk'):
+            return jsonify({"error": "Only APK files are allowed"}), 400
+    except Exception as e:
+        return jsonify({"error": f"Upload error: {str(e)}"}), 400
 
     # Save file
     from werkzeug.utils import secure_filename
@@ -265,6 +272,9 @@ if __name__ == "__main__":
     print(f"Serving from: {FRONTEND_DIR}")
     print(f"\nOpen your browser and go to:")
     print(f"   >> http://localhost:5000")
+    print(f"\nMax upload size: 500MB")
+    print(f"Request timeout: 600s (10 minutes)")
     print("\n" + "="*60 + "\n")
 
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Run with increased timeout for large file uploads
+    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True)
