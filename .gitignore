@@ -1,0 +1,59 @@
+# APK Files (uploaded by users - too large for Git)
+apps/*.apk
+apps/*.aab
+apps/*.ipa
+
+# Videos (test recordings)
+videos/*.mp4
+videos/*.webm
+videos/*.avi
+
+# Screenshots
+screenshots/*.png
+screenshots/*.jpg
+screenshots/*.jpeg
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+*.env
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node modules (if using any JS tools)
+node_modules/
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
