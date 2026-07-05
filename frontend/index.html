@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Automation Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">A</div>
+            <span class="logo-text">AI Test Platform</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-page="overview">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                </svg>
+                <span>Overview</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="runs">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Runs</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="mobile-testing">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+                <span>Mobile Testing</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="flows">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Flows</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="automations">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 1v6m0 6v6m-6-6H0m12 0h6"></path>
+                </svg>
+                <span>Automations</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 1v6m0 6v6"></path>
+                </svg>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">T</div>
+                <div class="user-info">
+                    <div class="user-name">Talha</div>
+                    <div class="user-email">talhatanveer...@gmail.com</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Overview Page -->
+        <div class="page" id="overview-page">
+            <div class="page-header">
+                <div>
+                    <h1>📊 Overview</h1>
+                    <p class="subtitle">Activity in your current workspace.</p>
+                </div>
+                <div class="header-filters">
+                    <select class="filter-select">
+                        <option>All apps</option>
+                    </select>
+                    <select class="filter-select">
+                        <option>All time</option>
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Last 90 days</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="overview-stats">
+                <div class="overview-stat-card">
+                    <div class="stat-label">FLOW RUNS</div>
+                    <div class="stat-value" id="overview-flow-runs">0</div>
+                </div>
+                <div class="overview-stat-card">
+                    <div class="stat-label">PASS RATE</div>
+                    <div class="stat-value" id="overview-pass-rate">0%</div>
+                </div>
+                <div class="overview-stat-card">
+                    <div class="stat-label">TIME SAVED FROM MANUAL QA</div>
+                    <div class="stat-value" id="overview-time-saved">0h 0m</div>
+                </div>
+                <div class="overview-stat-card">
+                    <div class="stat-label">ACTIVE MEMBERS</div>
+                    <div class="stat-value" id="overview-active-members">1</div>
+                </div>
+                <div class="overview-stat-card">
+                    <div class="stat-label">FLOWS CREATED</div>
+                    <div class="stat-value" id="overview-flows-created">0</div>
+                </div>
+            </div>
+
+            <!-- Runs Over Time Chart -->
+            <div class="chart-section">
+                <h3 class="chart-title">Runs over time</h3>
+                <div class="chart-container">
+                    <canvas id="runsOverTimeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Usage & Billing -->
+            <div class="billing-section">
+                <div class="billing-header">
+                    <h3>Usage & billing</h3>
+                    <span class="badge-pro">Starter</span>
+                    <select class="filter-select" style="margin-left: auto;">
+                        <option>Current cycle</option>
+                        <option>Last cycle</option>
+                    </select>
+                </div>
+
+                <div class="usage-stats">
+                    <div class="usage-main">
+                        <div class="usage-value">
+                            <span id="usage-current">0</span>
+                            <span class="usage-limit">/ 10,000</span>
+                        </div>
+                        <div class="usage-info">
+                            All actions • Jun - Jul 2026 • resets the 26th
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container" style="height: 200px; margin-top: 24px;">
+                    <canvas id="usageChart"></canvas>
+                </div>
+
+                <div class="billing-details">
+                    <div class="billing-detail-item">
+                        <div class="detail-label">PLAN</div>
+                        <div class="detail-value">Startup</div>
+                    </div>
+                    <div class="billing-detail-item">
+                        <div class="detail-label">INCLUDED ACTIONS</div>
+                        <div class="detail-value">10,000</div>
+                    </div>
+                    <div class="billing-detail-item">
+                        <div class="detail-label">OVERAGE RATE</div>
+                        <div class="detail-value">US$0.10/action</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Runs Page -->
+        <div class="page" id="runs-page" style="display: none;">
+            <div class="page-header">
+                <div>
+                    <h1>Runs</h1>
+                    <p class="subtitle">Monitor and replay your flow executions.</p>
+                </div>
+                <button class="btn-primary" onclick="showCreateRunModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    New Run
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <input type="text" placeholder="Filter" class="filter-input" id="filter-input">
+                </div>
+                <div class="filter-tags">
+                    <span class="filter-tag" data-filter="all">All</span>
+                    <span class="filter-tag" data-filter="passed">Passed</span>
+                    <span class="filter-tag" data-filter="failed">Failed</span>
+                    <span class="filter-tag" data-filter="running">Running</span>
+                </div>
+            </div>
+
+            <!-- Runs List -->
+            <div class="runs-list" id="runs-list">
+                <!-- Runs will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Mobile Testing Page -->
+        <div class="page" id="mobile-testing-page" style="display: none;">
+            <div class="page-header">
+                <div>
+                    <h1>📱 Mobile App Testing</h1>
+                    <p class="subtitle">Upload APK and watch tests run live on Android</p>
+                </div>
+            </div>
+
+            <div class="mobile-testing-container">
+                <!-- Left: Upload & Instructions -->
+                <div class="mobile-test-setup">
+                    <div class="card">
+                        <h3>1. Upload Your APK</h3>
+
+                        <!-- Current APK Display -->
+                        <div class="current-apk" id="current-apk-display" style="display: none;">
+                            <div class="current-apk-info">
+                                <div class="current-apk-icon">📦</div>
+                                <div class="current-apk-details">
+                                    <div class="current-apk-name" id="current-apk-name">app.apk</div>
+                                    <div class="current-apk-meta">
+                                        <span id="current-apk-size">0 MB</span>
+                                        <span>•</span>
+                                        <span id="current-apk-date">Uploaded today</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="current-apk-actions">
+                                <button class="btn-small btn-secondary" onclick="replaceAPK()">
+                                    Replace
+                                </button>
+                                <button class="btn-small btn-danger" onclick="clearAPK()">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upload Area (shown when no APK loaded) -->
+                        <div class="upload-area" id="apk-upload-area">
+                            <input type="file" id="apk-file-input" accept=".apk" style="display: none;">
+                            <div class="upload-placeholder" onclick="document.getElementById('apk-file-input').click()">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <p>Click to upload APK file</p>
+                                <small>Upload once, test multiple times</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <h3>2. Test Instructions</h3>
+                        <textarea id="mobile-test-instructions"
+                                  rows="12"
+                                  placeholder="Enter test steps in plain English...
+
+Example:
+1. Open the app
+2. Click login button
+3. Enter email: test@example.com
+4. Enter password: Test@123
+5. Click submit button
+6. Verify welcome screen appears"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button class="btn-secondary btn-large" onclick="previewActions()" id="preview-actions-btn" style="flex: 1;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            Preview Steps
+                        </button>
+                        <button class="btn-primary btn-large" onclick="startMobileTest()" id="start-mobile-test-btn" style="flex: 2;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Run & Watch Live
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Live Device View -->
+                <div class="mobile-live-view">
+                    <div class="device-frame">
+                        <div class="device-header">
+                            <span class="device-status">
+                                <span class="status-dot" id="device-status-dot"></span>
+                                <span id="device-status-text">Ready to test</span>
+                            </span>
+                            <div class="device-info">Samsung Galaxy S10 • Android 11</div>
+                        </div>
+
+                        <div class="device-screen" id="device-screen-container">
+                            <div class="screen-placeholder" id="screen-placeholder">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                                </svg>
+                                <p>Android screen will appear here</p>
+                                <small>Start a test to see live device view</small>
+                            </div>
+                            <!-- Live screen iframe will be injected here -->
+                        </div>
+
+                        <div class="device-controls">
+                            <button class="btn-control" onclick="refreshDeviceView()" title="Refresh">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                                </svg>
+                            </button>
+                            <button class="btn-control" onclick="takeScreenshot()" title="Screenshot">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+                            </button>
+                            <button class="btn-control" onclick="openFullScreen()" title="Full Screen">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Agent Actions (Parsed Steps) -->
+                    <div class="card agent-actions" id="agent-actions" style="display: none; margin-top: 20px;">
+                        <h3>Agent Actions</h3>
+                        <div id="parsed-actions-list"></div>
+                    </div>
+
+                    <!-- Test Results -->
+                    <div class="card test-results" id="test-results" style="display: none; margin-top: 20px;">
+                        <h3>Test Results</h3>
+                        <div id="test-steps-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flows Page -->
+        <div class="page" id="flows-page" style="display: none;">
+            <div class="page-header">
+                <div>
+                    <h1>Test Flows</h1>
+                    <p class="subtitle">Create and manage your test automation flows</p>
+                </div>
+                <button class="btn-primary" onclick="showCreateFlowModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Create Flow
+                </button>
+            </div>
+
+            <div class="flows-grid" id="flows-grid">
+                <!-- Flows will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Automations Page -->
+        <div class="page" id="automations-page" style="display: none;">
+            <div class="page-header">
+                <h1>Automations</h1>
+                <p class="subtitle">Automated test execution schedules</p>
+            </div>
+            <div class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <h3>No automations yet</h3>
+                <p>Create scheduled test runs to automate your testing</p>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page" id="settings-page" style="display: none;">
+            <div class="page-header">
+                <h1>Settings</h1>
+                <p class="subtitle">Configure your test platform</p>
+            </div>
+            <div class="settings-section">
+                <h3>General Settings</h3>
+                <div class="setting-item">
+                    <label>Platform Type</label>
+                    <select class="setting-input">
+                        <option>Android</option>
+                        <option>iOS</option>
+                        <option>Web</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Default Environment</label>
+                    <select class="setting-input">
+                        <option>Development</option>
+                        <option>Staging</option>
+                        <option>Production</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Execution View Page (Full Screen) -->
+        <div class="page execution-view-page" id="execution-view-page" style="display: none;">
+            <div class="execution-header">
+                <div class="execution-title">
+                    <button class="btn-back" onclick="exitExecutionView()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Back
+                    </button>
+                    <h2 id="execution-test-name">Test Execution</h2>
+                </div>
+                <div class="execution-status">
+                    <span class="status-badge" id="execution-status-badge">Running</span>
+                    <span id="execution-timer">0:00</span>
+                </div>
+            </div>
+
+            <div class="execution-content">
+                <!-- Left: Test Steps Execution -->
+                <div class="execution-steps-panel">
+                    <div class="execution-steps-header">
+                        <h3>Test Steps</h3>
+                        <div class="steps-summary">
+                            <span id="steps-completed">0</span> / <span id="steps-total">0</span>
+                        </div>
+                    </div>
+
+                    <div class="execution-steps-list" id="execution-steps-list">
+                        <!-- Steps will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Right: Live Device Screen -->
+                <div class="execution-device-panel">
+                    <div class="execution-device-header">
+                        <span class="device-indicator">
+                            <span class="device-indicator-dot live"></span>
+                            Live Device
+                        </span>
+                        <span class="device-model">Samsung Galaxy S10 • Android 11</span>
+                    </div>
+
+                    <div class="execution-device-screen">
+                        <iframe id="execution-device-iframe" src="" frameborder="0"></iframe>
+                    </div>
+
+                    <div class="execution-device-controls">
+                        <button class="btn-icon" onclick="refreshExecutionScreen()" title="Refresh">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                        </button>
+                        <button class="btn-icon" onclick="takeExecutionScreenshot()" title="Screenshot">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Flow Modal -->
+    <div class="modal" id="create-flow-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Flow</h2>
+                <button class="modal-close" onclick="closeModal('create-flow-modal')">&times;</button>
+            </div>
+            <form id="create-flow-form">
+                <div class="form-group">
+                    <label>Flow Name</label>
+                    <input type="text" id="flow-name" placeholder="e.g., Sign Up Test" required>
+                </div>
+                <div class="form-group">
+                    <label>Test Instructions (Natural Language)</label>
+                    <textarea id="flow-instructions" rows="10" placeholder="Write your test in plain English...
+
+Example:
+1. Open the app
+2. Tap on Sign Up button
+3. Enter email test@example.com
+4. Enter password Test@123
+5. Tap Submit
+6. Verify welcome screen appears" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('create-flow-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Flow</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Run Modal -->
+    <div class="modal" id="create-run-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Start New Test Run</h2>
+                <button class="modal-close" onclick="closeModal('create-run-modal')">&times;</button>
+            </div>
+            <form id="create-run-form">
+                <div class="form-group">
+                    <label>Select Flow</label>
+                    <select id="run-flow-select" required>
+                        <option value="">Choose a flow...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Environment</label>
+                    <select id="run-environment">
+                        <option value="dev">Development</option>
+                        <option value="staging">Staging</option>
+                        <option value="production">Production</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('create-run-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Start Run</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Run Detail Modal -->
+    <div class="modal" id="run-detail-modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="run-detail-title">Test Run Details</h2>
+                <button class="modal-close" onclick="closeModal('run-detail-modal')">&times;</button>
+            </div>
+            <div id="run-detail-content">
+                <!-- Run details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  # Android Emulator with Appium and noVNC
+  android-emulator:
+    image: budtmo/docker-android:emulator_11.0
+    privileged: true
+    ports:
+      - "4723:4723"   # Appium server
+      - "6080:6080"   # noVNC web viewer - LIVE SCREEN FOR CLIENTS
+      - "5554:5554"   # ADB connection
+      - "5555:5555"   # ADB
+    environment:
+      - EMULATOR_DEVICE=Samsung Galaxy S10
+      - WEB_VNC=true
+      - APPIUM=true
+      - AUTO_RECORD=true
+      - RELAXED_SECURITY=true
+    volumes:
+      - ./apps:/root/apps
+      - ./videos:/tmp/video
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # PostgreSQL Database (for production)
+  # postgres:
+  #   image: postgres:14
+  #   environment:
+  #     POSTGRES_DB: ai_test_platform
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   networks:
+  #     - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+# volumes:
+#   postgres-data:
